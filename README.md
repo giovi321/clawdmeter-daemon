@@ -1,25 +1,38 @@
-# clawdmeter-daemon
+<h1 align="center">clawdmeter-daemon</h1>
 
-One small daemon that shows your **Claude Code usage** on a desk device. It reads the
-Claude usage endpoint (using the OAuth token Claude Code already stores on your
-machine) and delivers your **5-hour** and **7-day** usage to the device by
-whichever transport fits your setup:
+<p align="center">
+  <a href="https://github.com/giovi321/clawdmeter-daemon/actions/workflows/ci.yml"><img src="https://github.com/giovi321/clawdmeter-daemon/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-WTFPL-blue.svg" alt="License: WTFPL"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-informational" alt="Python 3.11 or newer">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-informational" alt="Windows, macOS and Linux">
+</p>
+
+<p align="center">
+  <a href="https://github.com/giovi321/smalltv-mod"><img src="https://img.shields.io/badge/Made_for_smalltv--mod-2563eb?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Made for smalltv-mod"></a>
+  <a href="https://giovi321.github.io/smalltv-mod/features/usage/"><img src="https://img.shields.io/badge/Usage_meter_docs-1f2937?style=for-the-badge&amp;logo=readthedocs&amp;logoColor=white" alt="Usage meter documentation"></a>
+</p>
+
+> Not affiliated with Anthropic or GeekMagic.
+
+A small daemon for your PC that sends your Claude Code usage, the 5-hour and the 7-day window with their reset times, to a desk device. It is the companion of [smalltv-mod](https://github.com/giovi321/smalltv-mod), the open firmware for the GeekMagic SmallTV, whose [Claude usage meter](https://giovi321.github.io/smalltv-mod/features/usage/) shows the figures with reset countdowns and an animated mascot. It also drives the original Clawdmeter, an ESP32-S3 on USB ([clawdmeter-win](https://github.com/giovi321/clawdmeter-win)).
+
+<p align="center">
+  <img src="https://giovi321.github.io/smalltv-mod/assets/screen.svg" alt="A SmallTV running smalltv-mod: the stock ticker, the Claude usage meter and the plane radar" width="900" />
+</p>
+
+## How it reaches the device
+
+The daemon reads the usage endpoint with the OAuth token Claude Code already stores on your machine, and delivers the figures by any of three transports. Pick one or several: they share the same poller, token handling and tray icon.
 
 | Transport | How | For |
 |-----------|-----|-----|
-| **serial** | writes JSON lines over USB CDC | the original **Clawdmeter** (ESP32‑S3, USB‑attached) |
-| **push** | HTTP `POST` to the device | a **SmallTV** behind Wi‑Fi **client isolation** (device can't reach the PC) |
-| **serve** | HTTP server the device polls | a **SmallTV** in pull mode, n8n, anything |
+| **push** | HTTP `POST` to the device, found by mDNS or named with `--push-to` | a SmallTV running smalltv-mod, also behind Wi-Fi client isolation (the device cannot reach the PC) |
+| **serve** | an HTTP server the device polls | a SmallTV in pull mode, n8n, anything that reads JSON |
+| **serial** | JSON lines over USB CDC | the original Clawdmeter (ESP32-S3, on USB) |
 
-Pick one or several — they share the same poller, token handling and tray icon.
+On the SmallTV side, set the usage source in smalltv-mod's web UI: [Claude usage meter setup](https://giovi321.github.io/smalltv-mod/features/usage/).
 
-This merges the two device-specific daemons into one:
-- **Clawdmeter (ESP32‑S3, serial):** https://github.com/giovi321/clawdmeter-win
-- **SmallTV (ESP8266, HTTP):** https://github.com/giovi321/smalltv-mod
-
-> Not affiliated with Anthropic. It reads `GET /api/oauth/usage`, a plain status
-> query, so a poll spends no inference request and does not consume the quota it
-> reports. Short intervals are safe.
+It reads `GET /api/oauth/usage`, a plain status query, so a poll spends no inference request and does not consume the quota it reports. Short intervals are safe.
 
 ## Install
 
@@ -33,7 +46,7 @@ Recommended: use the wrapper that installs deps and registers login autostart in
 step: `install.bat` (Windows) / `./install.sh` (macOS/Linux). Both create a
 self-contained `.venv` beside the script and register autostart to use it, so the
 daemon always starts with its dependencies. This matters because the interpreter a
-launcher resolves at start time is not always the one you installed deps into — on
+launcher resolves at start time is not always the one you installed deps into: on
 Windows the Microsoft Store Python installs packages to a sandboxed location another
 launch can't import, which silently drops the tray to headless; on modern
 Homebrew/Debian the system Python refuses a plain `pip install` (PEP 668). The
@@ -48,7 +61,7 @@ long as you launch the daemon with that same interpreter.
 `--push` (without it, push still works via explicit `--push-to` hosts). On
 **macOS** the tray also needs `pyobjc-framework-Cocoa` (auto-installed by the
 requirements marker). On **Linux** the tray needs the AppIndicator + GTK system
-packages and `python3-tk` for the push-targets dialog — `install.sh` prints the
+packages and `python3-tk` for the push-targets dialog: `install.sh` prints the
 exact command for your distro; without them the daemon runs headless.
 
 ## Quick start
@@ -69,7 +82,7 @@ With no transport flag it defaults to `--serve` on `:8787`.
 
 The daemon needs a Claude token. In order it tries:
 
-1. **`CLAUDE_CODE_OAUTH_TOKEN`** env var — a **long-lived token** from
+1. **`CLAUDE_CODE_OAUTH_TOKEN`** env var: a **long-lived token** from
    `claude setup-token`. This is the robust choice for an always-on daemon: it
    doesn't expire, so there's nothing to refresh.
 2. macOS Keychain / `~/.claude/.credentials.json`, refreshing via the OAuth
@@ -77,7 +90,7 @@ The daemon needs a Claude token. In order it tries:
    original daemon used).
 
 The on-disk session credentials expire (often every few hours) and, for some
-subscription logins, carry **no refresh token** — then nothing can renew them
+subscription logins, carry **no refresh token**: then nothing can renew them
 headlessly. So for a set-and-forget daemon:
 
 ```sh
@@ -92,8 +105,8 @@ Then restart the daemon from a **new** shell so it inherits the variable.
 
 By default the daemon shows a **tray / menu-bar icon** (the mascot): grey while
 waiting, red if you're not logged in, full colour once it's serving data. Hover for
-live `5h % / 7d %`. **Right-click (macOS: click) to pick the transport** — *Serial
-(USB)* / *HTTP push to device* / *HTTP serve* — which switches **live** and is
+live `5h % / 7d %`. **Right-click (macOS: click) to pick the transport**: *Serial
+(USB)* / *HTTP push to device* / *HTTP serve*: which switches **live** and is
 **remembered** (in `~/.clawdmeter-daemon.json`), plus **Configure push targets…**,
 **Refresh now** and **Quit**. So you don't need flags after the first run; the tray
 is the switch. **Configure push targets…** opens a box to type one or more device
@@ -105,7 +118,7 @@ immediately and is remembered. Leave it blank to rely on mDNS auto-discovery onl
 ### Autostart at login
 
 `--install` registers the tray daemon to start at login, per-user and without admin,
-using each OS's native mechanism — no hardcoded Python path (it registers the
+using each OS's native mechanism: no hardcoded Python path (it registers the
 interpreter you run it with):
 
 | OS | Mechanism | Where |
@@ -121,28 +134,28 @@ python clawdmeter_daemon.py --autostart-status   # show what's registered
 ```
 
 The autostart command is just `--tray`; the transport comes from the remembered
-config and the env vars above, so autostart needs no edits — set them once (e.g.
+config and the env vars above, so autostart needs no edits: set them once (e.g.
 `CLAWDMETER_PUSH_URL=smalltv.local` for push, otherwise it serves on `:8787`).
 
 Convenience scripts wrap dependency install + `--install`:
 
-- **Windows** — `install.bat` (creates `.venv`, installs deps, registers autostart),
+- **Windows**: `install.bat` (creates `.venv`, installs deps, registers autostart),
   `start-daemon.bat [flags]` (start now, silent, using the `.venv` interpreter),
   `uninstall.bat` (remove autostart, stop the process, and clear the **legacy**
   `SmallTVUsageDaemon` / `ClaudeUsageDaemon` shortcuts this merged daemon replaced).
-- **macOS / Linux** — `./install.sh`, `./start-daemon.sh [flags]`, `./uninstall.sh`
+- **macOS / Linux**: `./install.sh`, `./start-daemon.sh [flags]`, `./uninstall.sh`
   (set `PYTHON=/path/to/python3` to force an interpreter).
 
 > Windows Microsoft-Store `pythonw` stub, or a non-default interpreter? Set
 > `CLAWDMETER_PYTHONW` before `start-daemon.bat`, e.g.
 > `set CLAWDMETER_PYTHONW=C:\Python314\pythonw.exe`.
 
-> The tray icon starts in the Windows 11 `⌃` overflow area — drag it onto the
+> The tray icon starts in the Windows 11 `⌃` overflow area: drag it onto the
 > taskbar to pin it. On **GNOME/Wayland** there is no tray at all without the
 > *AppIndicator and KStatusNotifier Support* extension; without a usable tray backend
 > the daemon logs a note and runs headless (it keeps working, just no icon).
 
-Anything the daemon logs also goes to **`~/.clawdmeter-daemon.log`** — the place to
+Anything the daemon logs also goes to **`~/.clawdmeter-daemon.log`**: the place to
 look if a windowless/headless launch seems to do nothing.
 
 ## Prompt status from Claude Code (SmallTV)
@@ -228,7 +241,7 @@ Every transport delivers the same object:
 - **No tray icon appears.** First check `~/.clawdmeter-daemon.log`. If it says
   `pystray/Pillow not installed - running headless`, the daemon is running under a
   Python that lacks the tray deps (a launcher resolved a different interpreter than
-  you installed into — common with the Microsoft Store Python). Fix: run `install.bat`
+  you installed into, common with the Microsoft Store Python). Fix: run `install.bat`
   / `./install.sh`, which pin a `.venv`, or set `CLAWDMETER_PYTHONW` to a Python that
   has `pystray` + `Pillow`. If the log instead shows the daemon polling, it's running
   and the icon is just hidden or unsupported. **Windows 11:** the icon starts in the
@@ -241,7 +254,7 @@ Every transport delivers the same object:
   [Authentication](#authentication-the-durable-way)).
 - **Device never shows data (push/serve).** The device must be able to reach the PC
   (serve) or the PC the device (push). On Wi‑Fi with **client/AP isolation** the
-  device can't open a connection back — use **push** mode. Also open the PC's
+  device can't open a connection back: use **push** mode. Also open the PC's
   firewall for `--serve` (`New-NetFirewallRule -DisplayName clawdmeter -Direction
   Inbound -Protocol TCP -LocalPort 8787 -Action Allow`).
 - **Device IP keeps changing.** Push to its mDNS name (e.g. `smalltv.local`) or set
@@ -252,16 +265,16 @@ Every transport delivers the same object:
   Devices that join or drop off are picked up on the next push. Needs `zeroconf`
   (in `requirements.txt`).
 - **Auto-discovery finds nothing (but the devices are reachable).** mDNS is
-  **link-local** — it does not cross routers/VLANs. If the daemon PC and the SmallTVs
+  **link-local**: it does not cross routers/VLANs. If the daemon PC and the SmallTVs
   are on **different subnets** (e.g. PC on `192.168.2.x`, devices on `192.168.10.x`),
   discovery sees nothing and `.local` names won't resolve, even though direct IP
   still routes. Fixes: run the daemon on a machine **on the same subnet** as the
   devices (then `--push` just works), or enable an **mDNS reflector/repeater** on
   your router between the VLANs, or skip discovery and **list the device IPs
-  explicitly** — via the tray's *Configure push targets…*, or
+  explicitly**: via the tray's *Configure push targets…*, or
   `--push-to 192.168.10.44 --push-to 192.168.10.45` (or `--push-to "192.168.10.44,192.168.10.45"`).
   For a fixed IP list, add **DHCP reservations** so the addresses don't drift.
-- **Only some devices update.** You listed one host but have several — add the rest
+- **Only some devices update.** You listed one host but have several: add the rest
   (tray *Configure push targets…* or repeated/comma-separated `--push-to`), or use
   `--push` if they're all on the daemon's subnet. On older firmware, push to each
   device's unique hostname (`smalltv-3fa2.local`) by hand.
@@ -277,4 +290,4 @@ Every transport delivers the same object:
 
 ## License
 
-[WTFPL](LICENSE) — Do What The F*ck You Want To Public License.
+[WTFPL](LICENSE): Do What The F*ck You Want To Public License.
