@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.3.0
+
+License change. The daemon itself works as in v1.2.0.
+
+### Changed
+- The license is now PolyForm Noncommercial 1.0.0 (#17). Free for personal use,
+  hobby projects, learning, research and non-profit organisations; commercial use
+  needs a separate license. v1.2.0 and earlier stay under the WTFPL.
+- zeroconf 0.154.0 (#15).
+
+### Added
+- CI smoke tests.
+
 ## v1.2.0
 
 Claude Code prompt status on smalltv-mod 3.4.0 and later. Needs Python 3.11+.
