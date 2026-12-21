@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/giovi321/clawdmeter-daemon/actions/workflows/ci.yml"><img src="https://github.com/giovi321/clawdmeter-daemon/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-WTFPL-blue.svg" alt="License: WTFPL"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-informational" alt="Python 3.11 or newer">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-informational" alt="Windows, macOS and Linux">
 </p>
@@ -290,4 +290,10 @@ Every transport delivers the same object:
 
 ## License
 
-[WTFPL](LICENSE): Do What The F*ck You Want To Public License.
+[PolyForm Noncommercial 1.0.0](LICENSE), from release v1.3.0. The daemon is free for personal use, hobby projects, learning, research and non-profit organisations: you can read, change, build and share it for any of those. Commercial use, for example bundling it into a paid product or service, needs a separate license; open an issue to ask.
+
+- Releases up to and including v1.2.0 stay under the WTFPL. Nothing already published is taken back
+- A commercial license never covers a contributor's code without that contributor's written agreement
+- Third-party code and data keep their own licenses
+
+The change was announced in [clawdmeter-daemon #17](https://github.com/giovi321/clawdmeter-daemon/issues/17).
