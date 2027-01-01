@@ -1,6 +1,6 @@
 # Exact versions, so a new release of any of these reaches an install only through
 # a commit here. Dependabot proposes the bumps (.github/dependabot.yml).
-httpx==0.28.1
+httpx==0.29.0
 # Serial transport (--serial): the ESP32-S3 Clawdmeter over USB CDC
 pyserial==3.5
 # Tray icon (Windows/macOS/Linux). Omit if you only ever run --no-tray.
